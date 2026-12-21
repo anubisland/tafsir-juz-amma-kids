@@ -209,7 +209,7 @@ function openLesson(lessonId) {
   if (lesson.videoUrl) {
     videoContainer.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-        <h2 style="margin-bottom:0;">🎬 الحلقة الكرتونية الكاملة (HD • بالترجمة والأصوات المشكّلة)</h2>
+        <h2 style="margin-bottom:0;">🎬 عرض مصوّر مؤقت (HD • بانتظار ترقية تحريك Veo 3.1)</h2>
         <a href="${lesson.videoUrl.split("?")[0]}" download class="btn btn-gold" style="padding:8px 16px; font-size:0.9rem;">⬇ تحميل الفيلم (MP4)</a>
       </div>
       <p style="color:var(--muted); margin-bottom:16px;">${lesson.videoDesc}</p>
