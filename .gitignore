@@ -1,0 +1,7 @@
+scripts/
+__pycache__/
+*.pyc
+video/*_work/
+pdf/*.html
+.DS_Store
+Thumbs.db

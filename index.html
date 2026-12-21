@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة تفسير جزء عمّ للناشئة (9 – 12 سنة) | تيسير الكريم الرحمن للشيخ السعدي</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Unified 4-Book Library Bar -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px;">
+      <a href="https://anubisland.github.io/manhaj-alsalikin-kids/" class="btn btn-outline" style="padding:6px 12px;font-size:0.84rem;">📖 1. منهج السالكين</a>
+      <span class="btn btn-emerald" style="padding:6px 12px;font-size:0.84rem;cursor:default;">✨ 2. تفسير جزء عمّ (أنت هنا)</span>
+      <a href="https://anubisland.github.io/arbaeen-nawawiyah-kids/" class="btn btn-outline" style="padding:6px 12px;font-size:0.84rem;">📜 3. الأربعون النووية</a>
+      <a href="https://anubisland.github.io/usool-al-iman-kids/" class="btn btn-outline" style="padding:6px 12px;font-size:0.84rem;">🌟 4. أصول الإيمان</a>
+    </div>
+
+    <!-- ==================== PLATFORM HOME VIEW ==================== -->
+    <div id="homeView">
+      <header class="hero">
+        <div class="hero-top">
+          <div class="badges">
+            <span class="badge gold">📖 تيسير الكريم الرحمن للشيخ السعدي</span>
+            <span class="badge">🎯 للناشئة (9 – 12 سنة)</span>
+            <span class="badge">🏡 سلسلة عائلة يوسف ومريم (الجزء الأول: 18 سورة في 10 دروس)</span>
+          </div>
+        </div>
+        <h1>منصة «تفسير جزء عمّ» للناشئة</h1>
+        <p>
+          سلسلة تعليمية تفاعلية ومصوّرة ومسموعة تبسّط <strong>سورة الفاتحة وقصار السور اليومية (من الناس إلى التين)</strong>
+          من تفسير الشيخ عبد الرحمن السعدي رحمه الله، ليفهم الطفل السور التي يقرؤها كل يوم في صلاته فيزداد حبه للقرآن وخشوعه!
+        </p>
+        <div class="hero-actions">
+          <button id="openLesson1Btn" class="btn btn-gold">▶ ابدأ الدرس الأول: سورة الفاتحة</button>
+          <a href="pdf/tafsir-juz-amma-part1-complete.pdf" target="_blank" rel="noopener" class="btn btn-light">📚 كتاب الجزء الأول الكامل (PDF)</a>
+        </div>
+      </header>
+
+      <!-- Family Cast Section -->
+      <section class="card family-card">
+        <div class="family-layout">
+          <div class="family-img-wrap">
+            <img src="assets/concepts/family_cast_sheet.jpg" alt="عائلة يوسف ومريم" />
+          </div>
+          <div class="family-info">
+            <h2>🏡 أبطال السلسلة: عائلة يوسف ومريم (7 شخصيات)</h2>
+            <p style="color: var(--muted); font-size: 0.94rem; margin-bottom: 12px;">
+              تعود إليكم عائلة <strong>يوسف</strong> وأخته <strong>مريم</strong> في رحلة قرآنية دافئة مع الوالدين والأخ الأكبر والجد والجدة لتدبّر معاني سور الصلاة اليومية:
+            </p>
+            <div class="cast-pills" id="castPills"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hero Progress & Stars Dashboard -->
+      <section class="card progress-dashboard">
+        <div class="progress-top">
+          <div>
+            <h2 style="margin-bottom: 4px;">🏆 لوحة إنجاز البطل (تُحفظ تلقائياً على جهازك)</h2>
+            <p id="progressSubtitle" style="color: var(--muted); font-size: 0.92rem;">أكمل تحدّي البطل في كل درس لتجمع حتى 40 نجمة وتختم الجزء الأول من تفسير جزء عمّ!</p>
+          </div>
+          <div class="progress-stats">
+            <span class="stat-pill gold" id="totalStarsPill">⭐ 0 / 40 نجمة</span>
+            <span class="stat-pill emerald" id="completedLessonsPill">✅ 0 / 10 دروس</span>
+            <button id="openCertModalBtn" class="btn btn-gold" style="padding: 7px 15px; font-size: 0.88rem; border-radius: 999px;">🎓 شهادة البطل</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+      </section>
+
+      <!-- Curriculum Filters & Grid -->
+      <section class="curriculum-section">
+        <div class="curriculum-header">
+          <div>
+            <h2 style="color: var(--emerald-dark); font-size: 1.4rem;">📚 فهرس الجزء الأول (الفاتحة + 17 سورة يومية)</h2>
+            <p style="color: var(--muted); font-size: 0.94rem;">10 دروس حوارية مصوّرة ومسموعة بالتشكيل الكامل مع التفسير والاختبارات وكتب الـ PDF!</p>
+          </div>
+          <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">الكل (10)</button>
+            <button class="filter-btn" data-filter="daily">🌟 الفاتحة والحصن (5)</button>
+            <button class="filter-btn" data-filter="reflection">🌙 التدبّر والآخرة (5)</button>
+          </div>
+        </div>
+        <div class="lessons-grid" id="lessonsGrid"></div>
+      </section>
+    </div>
+
+    <!-- ==================== LESSON PLAYER VIEW ==================== -->
+    <div id="lessonView" style="display: none;">
+      <div class="top-back-bar">
+        <button id="backHomeBtn" class="btn btn-outline">→ العودة إلى فهرس دروس التفسير</button>
+        <span id="lessonTopMeta" class="badge-inline"></span>
+      </div>
+
+      <header class="hero">
+        <div class="hero-top">
+          <div class="badges">
+            <span class="badge gold" id="lessonSectionBadge"></span>
+            <span class="badge" id="lessonCastBadge"></span>
+          </div>
+        </div>
+        <h1 id="lessonTitle"></h1>
+        <p id="lessonSubtitle"></p>
+        <div class="hero-actions">
+          <button id="playFullStoryBtn" class="btn btn-gold">▶ استمع للقصة كاملة بالصوت</button>
+          <button id="openVideoTabBtn" class="btn btn-light">🎬 شاهد القصة فيديو (MP4)</button>
+          <a id="downloadPdfLink" href="#" download class="btn btn-light">📄 تحميل الكتاب المصوّر (PDF)</a>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="أقسام الدرس">
+        <button class="tab-btn active" data-tab="story">📖 الحوار التفاعلي</button>
+        <button class="tab-btn" data-tab="video">🎬 القصة فيديو (MP4)</button>
+        <button class="tab-btn" data-tab="summary">📘 التفسير والخلاصة الذهبية</button>
+        <button class="tab-btn" data-tab="quiz">🏆 تحدّي البطل (4 أسئلة)</button>
+      </nav>
+
+      <section id="tab-story" class="tab-panel active">
+        <div class="card">
+          <div class="story-toolbar">
+            <span id="sceneTitleLabel" style="font-weight: 800; color: var(--emerald-dark); font-size: 1.05rem;"></span>
+            <div class="scene-dots" id="sceneDots"></div>
+            <button id="playSceneBtn" class="btn btn-emerald" style="padding: 8px 16px; font-size: 0.9rem;">🔊 تشغيل هذا المشهد</button>
+          </div>
+          <div class="scene-stage">
+            <img id="sceneImage" src="" alt="مشهد من القصة" />
+            <div class="scene-caption-chip" id="sceneCaptionChip"></div>
+          </div>
+          <div class="dialogue-stack">
+            <div class="bubble yusuf" id="bubbleYusuf">
+              <div class="bubble-header">
+                <div class="speaker"><span class="speaker-avatar" id="heroAvatar">👦</span><span id="heroNameLabel"></span></div>
+                <button class="audio-pill" id="playYusufBtn">▶ استمع</button>
+              </div>
+              <p class="bubble-text" id="yusufText"></p>
+            </div>
+            <div class="bubble father" id="bubblePartner">
+              <div class="bubble-header">
+                <div class="speaker"><span class="speaker-avatar" id="partnerAvatar">🧔</span><span id="partnerNameLabel"></span></div>
+                <button class="audio-pill" id="playPartnerBtn">▶ استمع</button>
+              </div>
+              <p class="bubble-text" id="partnerText"></p>
+            </div>
+            <div class="scene-tip" id="sceneTip"></div>
+          </div>
+          <div class="scene-nav">
+            <button id="prevSceneBtn" class="btn btn-outline">→ المشهد السابق</button>
+            <span id="sceneCounter" style="font-weight: 800; color: var(--muted);">1 / 4</span>
+            <button id="nextSceneBtn" class="btn btn-emerald">المشهد التالي ←</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-video" class="tab-panel"><div class="card" id="videoCardContainer"></div></section>
+      <section id="tab-summary" class="tab-panel">
+        <div class="card">
+          <div class="evidence-box"><small id="evidenceTitle"></small><p id="evidenceText"></p></div>
+          <div class="matn-box"><h3>📖 من تفسير الشيخ السعدي رحمه الله (تيسير الكريم الرحمن):</h3><p id="matnText"></p></div>
+          <h3 id="summaryHeading" style="color: var(--emerald-dark); margin: 22px 0 12px;"></h3>
+          <div class="summary-grid" id="summaryGrid"></div>
+          <div class="compare-grid" id="compareGrid"></div>
+        </div>
+      </section>
+      <section id="tab-quiz" class="tab-panel">
+        <div class="card">
+          <h2 style="color: var(--emerald-dark); margin-bottom: 6px;">🏆 تحدّي البطل</h2>
+          <p style="color: var(--muted); margin-bottom: 18px;">اختبر فهمك لمعاني السور واكسب 4 نجوم!</p>
+          <div id="quizContainer"></div>
+          <div id="quizResult" class="quiz-result"></div>
+          <div style="text-align: center; margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <button id="resetQuizBtn" class="btn btn-outline">🔄 إعادة الاختبار</button>
+            <button id="nextLessonAfterQuizBtn" class="btn btn-emerald" style="display: none;">الانتقال للدرس التالي ←</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      منصة «تفسير جزء عمّ للناشئة (9 – 12 سنة)» — مبسّط من تيسير الكريم الرحمن للشيخ السعدي رحمه الله • ضمن مكتبة عائلة يوسف ومريم
+    </footer>
+  </div>
+
+  <!-- Golden Certificate Modal -->
+  <div id="certModal" class="cert-modal" style="display: none;">
+    <div class="cert-modal-card">
+      <div class="cert-modal-controls">
+        <input id="studentNameInput" type="text" placeholder="اكتب اسم البطل أو البطلة هنا..." />
+        <button id="printCertBtn" class="btn btn-emerald">🖨️ طباعة / حفظ الشهادة PDF</button>
+        <button id="closeCertBtn" class="btn btn-outline">✕ إغلاق</button>
+      </div>
+      <div class="cert-sheet" id="certSheet">
+        <div class="cert-inner-frame">
+          <div class="cert-badge">🎓 شهادة إتمام وتفوّق قرآني</div>
+          <h2>شهادة بطل القرآن</h2>
+          <p class="cert-lead">تشهد منصة «تفسير جزء عمّ للناشئة» بأن البطل / البطلة:</p>
+          <div class="cert-name" id="certStudentName">اسم البطل</div>
+          <p class="cert-body">
+            قد أتمّ بنجاح دراسة <strong>الجزء الأول من تفسير جزء عمّ وسورة الفاتحة</strong> المبسّط من تفسير
+            <em>تيسير الكريم الرحمن</em> للشيخ عبد الرحمن بن ناصر السعدي رحمه الله،
+            وحصل على <strong id="certStarsText">0 / 40 نجمة</strong>.
+          </p>
+          <div class="cert-footer-row">
+            <span>📖 تفسير جزء عمّ للناشئة (9 – 12 سنة)</span>
+            <span>⭐ جعلك الله من أهل القرآن وخاصّته!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lessons-data.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
