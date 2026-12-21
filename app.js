@@ -88,7 +88,7 @@ function renderProgressDashboard() {
   if (compEl) compEl.textContent = `✅ ${completedCount} / ${LESSONS.length} دروس`;
   if (fillEl) fillEl.style.width = `${pct}%`;
   if (subEl && completedCount === LESSONS.length) {
-    subEl.textContent = `🎉 مبارك يا بطل! لقد أتممت جميع الدروس (${LESSONS.length} درساً) من منهج السالكين للناشئة!`;
+    subEl.textContent = `🎉 مبارك يا بطل! لقد أتممت جميع الدروس (${LESSONS.length} درساً) من تفسير جزء عمّ للناشئة!`;
   }
 }
 
@@ -209,7 +209,7 @@ function openLesson(lessonId) {
   if (lesson.videoUrl) {
     videoContainer.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-        <h2 style="margin-bottom:0;">🎬 الفيلم الكرتوني الكامل (تحريك Veo 3.1 • HD)</h2>
+        <h2 style="margin-bottom:0;">🎬 الحلقة الكرتونية الكاملة (HD • بالترجمة والأصوات المشكّلة)</h2>
         <a href="${lesson.videoUrl.split("?")[0]}" download class="btn btn-gold" style="padding:8px 16px; font-size:0.9rem;">⬇ تحميل الفيلم (MP4)</a>
       </div>
       <p style="color:var(--muted); margin-bottom:16px;">${lesson.videoDesc}</p>
@@ -416,7 +416,7 @@ function updateQuizScore() {
     const desc = document.getElementById("quizResultDesc");
     if (score === questions.length) {
       title.textContent = `🌟 ممتاز يا بطل! علامة كاملة (${score} / ${questions.length})`;
-      desc.textContent = `لقد أتقنتَ درس «${activeLesson.title}» من منهج السالكين!`;
+      desc.textContent = `لقد أتقنتَ درس «${activeLesson.title}» من تفسير جزء عمّ للناشئة!`;
     } else if (score >= 3) {
       title.textContent = `👏 أحسنت جداً! نتيجتك (${score} / ${questions.length})`;
       desc.textContent = "أداء رائع! راجع الموقف الذي أخطأت فيه وستحصل على العلامة الكاملة.";

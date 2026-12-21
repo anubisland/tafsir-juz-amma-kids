@@ -157,22 +157,40 @@
       <section id="tab-video" class="tab-panel"><div class="card" id="videoCardContainer"></div></section>
       <section id="tab-summary" class="tab-panel">
         <div class="card">
-          <div class="evidence-box"><small id="evidenceTitle"></small><p id="evidenceText"></p></div>
-          <div class="matn-box"><h3>📖 من تفسير الشيخ السعدي رحمه الله (تيسير الكريم الرحمن):</h3><p id="matnText"></p></div>
-          <h3 id="summaryHeading" style="color: var(--emerald-dark); margin: 22px 0 12px;"></h3>
-          <div class="summary-grid" id="summaryGrid"></div>
+          <h2>📖 الآيات الكريمة وتفسير الشيخ السعدي رحمه الله</h2>
+          <div class="quran-box">
+            <div class="quran-text" id="evidenceText"></div>
+            <div class="quran-ref" id="evidenceTitle"></div>
+          </div>
+          <div class="matn-box">
+            <div class="matn-label">من كتاب «تيسير الكريم الرحمن في تفسير كلام المنان» للشيخ عبد الرحمن السعدي رحمه الله:</div>
+            <p class="matn-text" id="matnText"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h2 id="summaryHeading"></h2>
+          <div class="furood-grid" id="summaryGrid"></div>
+        </div>
+        <div class="card">
+          <h2>⚖️ مقارنة سريعة لتثبيت الفهم</h2>
           <div class="compare-grid" id="compareGrid"></div>
         </div>
       </section>
       <section id="tab-quiz" class="tab-panel">
         <div class="card">
-          <h2 style="color: var(--emerald-dark); margin-bottom: 6px;">🏆 تحدّي البطل</h2>
+          <div class="quiz-header">
+            <h2>🏆 تحدّي البطل: مواقف عملية</h2>
+            <span class="score-pill" id="scorePill">النتيجة: 0 / 4</span>
+          </div>
           <p style="color: var(--muted); margin-bottom: 18px;">اختبر فهمك لمعاني السور واكسب 4 نجوم!</p>
           <div id="quizContainer"></div>
-          <div id="quizResult" class="quiz-result"></div>
-          <div style="text-align: center; margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-            <button id="resetQuizBtn" class="btn btn-outline">🔄 إعادة الاختبار</button>
-            <button id="nextLessonAfterQuizBtn" class="btn btn-emerald" style="display: none;">الانتقال للدرس التالي ←</button>
+          <div class="quiz-result-banner" id="quizResultBanner">
+            <h3 id="quizResultTitle" style="font-size: 1.45rem; margin-bottom: 8px;"></h3>
+            <p id="quizResultDesc" style="margin-bottom: 16px;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+              <button id="resetQuizBtn" class="btn btn-light">🔄 أعد التحدّي</button>
+              <button id="nextLessonBtn" class="btn btn-gold">الانتقال للدرس التالي ←</button>
+            </div>
           </div>
         </div>
       </section>
@@ -211,7 +229,7 @@
     </div>
   </div>
 
-  <script src="lessons-data.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="lessons-data.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
