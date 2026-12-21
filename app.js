@@ -78,7 +78,7 @@ function renderProgressDashboard() {
       if (prog[l.id].completed) completedCount++;
     }
   });
-  const totalPossible = LESSONS.length * 4;
+  const totalPossible = LESSONS.reduce((acc, l) => acc + (l.quiz ? l.quiz.length : 8), 0);
   const pct = Math.round((completedCount / LESSONS.length) * 100);
   const starsEl = document.getElementById("totalStarsPill");
   const compEl = document.getElementById("completedLessonsPill");
@@ -100,7 +100,7 @@ function renderLessonsGrid() {
       const isAvailable = l.status === "complete" || l.status === "ready";
       const statusClass = l.status === "complete" ? "status-complete" : l.status === "ready" ? "status-ready" : "status-upcoming";
       const p = prog[l.id];
-      const starsBadge = p && p.completed ? `<span class="card-stars-badge">⭐ ${p.stars} / 4</span>` : "";
+      const starsBadge = p && p.completed ? `<span class="card-stars-badge">⭐ ${p.stars} / ${l.quiz ? l.quiz.length : 8}</span>` : "";
       return `
         <article class="lesson-card ${isAvailable ? "clickable" : "locked"}" data-id="${l.id}">
           <div class="lesson-card-img">
@@ -167,7 +167,7 @@ function openLesson(lessonId) {
   playFullStoryBtn.textContent = "▶ استمع للقصة كاملة بالصوت";
 
   // Populate header
-  document.getElementById("lessonTopMeta").textContent = `الدرس ${lesson.number} من 10 • ${lesson.sectionLabel}`;
+  document.getElementById("lessonTopMeta").textContent = `الدرس ${lesson.number} من ${LESSONS.length} • ${lesson.sectionLabel}`;
   document.getElementById("lessonSectionBadge").textContent = `📖 ${lesson.sectionLabel} – الدرس ${lesson.number}`;
   document.getElementById("lessonCastBadge").textContent = `👥 ${lesson.castLabel}`;
   document.getElementById("lessonTitle").textContent = lesson.title;
@@ -204,9 +204,10 @@ function openLesson(lessonId) {
     });
   });
 
-  // Video tab
+  // Video tab + Post-Video Auto Summary & Interactive Quiz
   const videoContainer = document.getElementById("videoCardContainer");
   if (lesson.videoUrl) {
+    const qCount = lesson.quiz ? lesson.quiz.length : 8;
     videoContainer.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <h2 style="margin-bottom:0;">🎬 عرض مصوّر مؤقت (HD • بانتظار ترقية تحريك Veo 3.1)</h2>
@@ -218,7 +219,20 @@ function openLesson(lessonId) {
           <source src="${lesson.videoUrl}" type="video/mp4" />
         </video>
       </div>
+      <div class="pv-callout-bar">
+        <span>✨ بعد انتهاء الفيديو يظهر تلقائياً «ملخص الدرس + ${qCount} أسئلة تفاعلية» بالنتيجة الفورية!</span>
+        <button id="launchPostVideoNowBtn" class="btn btn-emerald" style="padding:8px 16px; font-size:0.9rem;">🎯 افتح الملخص والأسئلة التفاعلية الآن</button>
+      </div>
+      <div id="postVideoFlow" class="pv-flow-box" style="display:none;"></div>
     `;
+    const vidEl = document.getElementById("lessonVideo");
+    if (vidEl) {
+      vidEl.addEventListener("ended", () => showPostVideoSummary(lesson));
+    }
+    const launchBtn = document.getElementById("launchPostVideoNowBtn");
+    if (launchBtn) {
+      launchBtn.addEventListener("click", () => showPostVideoSummary(lesson));
+    }
   } else {
     videoContainer.innerHTML = `
       <h2>🎬 الفيلم الكرتوني لهذا الدرس (قيد الإعداد)</h2>
@@ -351,6 +365,163 @@ function switchTab(tabName) {
   });
 }
 
+function getShuffledOptions(item) {
+  const indexed = item.options.map((text, idx) => ({ text, isCorrect: idx === item.correct }));
+  for (let i = indexed.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+  }
+  return indexed;
+}
+
+function showPostVideoSummary(lesson) {
+  const flow = document.getElementById("postVideoFlow");
+  if (!flow) return;
+  const qCount = lesson.quiz ? lesson.quiz.length : 8;
+  flow.style.display = "block";
+  flow.innerHTML = `
+    <div class="pv-step-header">
+      <span class="pv-step-badge">📘 الخطوة 1 من 2: ملخص الدرس السريع</span>
+      <span style="color:var(--muted); font-size:0.9rem; font-weight:700;">${lesson.title}</span>
+    </div>
+    <div class="quran-box" style="margin:10px 0 14px; padding:14px;">
+      <div class="quran-text" style="font-size:1.05rem;">${lesson.evidenceText}</div>
+      <div class="quran-ref">${lesson.evidenceTitle}</div>
+    </div>
+    <div class="pv-summary-list">
+      ${lesson.summaryItems.map((it) => `
+        <div class="pv-summary-item">
+          <strong>${it.num}. ${it.title}</strong>
+          <p>${it.desc}</p>
+        </div>
+      `).join("")}
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button id="pvStartQuizBtn" class="btn btn-gold">🎯 ابدأ الأسئلة التفاعلية (${qCount} أسئلة) ←</button>
+      <button id="pvReplayVideoBtn" class="btn btn-outline">▶ إعادة مشاهدة الفيديو</button>
+    </div>
+  `;
+  flow.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  document.getElementById("pvStartQuizBtn").addEventListener("click", () => startPostVideoQuiz(lesson));
+  document.getElementById("pvReplayVideoBtn").addEventListener("click", () => {
+    const v = document.getElementById("lessonVideo");
+    if (v) { v.currentTime = 0; v.play().catch(() => {}); v.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  });
+}
+
+function startPostVideoQuiz(lesson) {
+  const flow = document.getElementById("postVideoFlow");
+  if (!flow || !lesson.quiz) return;
+  const questions = lesson.quiz;
+  let qIdx = 0;
+  let score = 0;
+
+  function renderStep() {
+    const item = questions[qIdx];
+    const pct = Math.round(((qIdx) / questions.length) * 100);
+    const shuffled = getShuffledOptions(item);
+    flow.innerHTML = `
+      <div class="pv-step-header">
+        <span class="pv-step-badge">🎯 الخطوة 2 من 2: السؤال ${qIdx + 1} من ${questions.length}</span>
+        <span class="score-pill">✅ الإجابات الصحيحة: ${score} / ${questions.length}</span>
+      </div>
+      <div class="pv-progress-bar"><div class="pv-progress-fill" style="width:${pct}%"></div></div>
+      <div class="quiz-q-card" style="margin-bottom:0;">
+        <div class="quiz-q-title">${item.q}</div>
+        <div class="quiz-options" id="pvOpts"></div>
+        <div class="quiz-feedback" id="pvFeedback"></div>
+        <div style="text-align:center; margin-top:16px;">
+          <button id="pvNextQBtn" class="btn btn-emerald" style="display:none;">
+            ${qIdx < questions.length - 1 ? "السؤال التالي ←" : "🏆 عرض النتيجة النهائية"}
+          </button>
+        </div>
+      </div>
+    `;
+    const optsWrap = document.getElementById("pvOpts");
+    const feedback = document.getElementById("pvFeedback");
+    const nextBtn = document.getElementById("pvNextQBtn");
+    let answered = false;
+
+    shuffled.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.className = "quiz-opt";
+      btn.textContent = opt.text;
+      btn.addEventListener("click", () => {
+        if (answered) return;
+        answered = true;
+        if (opt.isCorrect) score++;
+        optsWrap.querySelectorAll(".quiz-opt").forEach((b, i) => {
+          b.disabled = true;
+          if (shuffled[i].isCorrect) b.classList.add("correct");
+          if (b === btn && !opt.isCorrect) b.classList.add("wrong");
+        });
+        const correctOpt = shuffled.find((o) => o.isCorrect);
+        feedback.className = `quiz-feedback show ${opt.isCorrect ? "ok" : "no"}`;
+        feedback.textContent = opt.isCorrect
+          ? `✅ أحسنت! ${item.explain}`
+          : `💡 إجابة قريبة! الصحيح هو: «${correctOpt.text}». ${item.explain}`;
+        nextBtn.style.display = "inline-flex";
+      });
+      optsWrap.appendChild(btn);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      qIdx++;
+      if (qIdx < questions.length) {
+        renderStep();
+      } else {
+        showPostVideoResult(lesson, score, questions.length);
+      }
+    });
+  }
+
+  renderStep();
+}
+
+function showPostVideoResult(lesson, score, total) {
+  saveLessonProgress(lesson.id, score);
+  const flow = document.getElementById("postVideoFlow");
+  if (!flow) return;
+  const pct = Math.round((score / total) * 100);
+  const starsVisual = "⭐".repeat(score) + "☆".repeat(Math.max(0, total - score));
+  let headline = "";
+  let msg = "";
+  if (score === total) {
+    headline = "🌟 ممتاز يا بطل! علامة كاملة!";
+    msg = `أجبتَ بشكل صحيح على جميع الأسئلة (${score} من ${total}) — أتقنتَ درس «${lesson.title}» بامتياز!`;
+  } else if (pct >= 75) {
+    headline = "👏 أحسنت جداً يا بطل!";
+    msg = `نتيجة رائعة! أجبتَ بشكل صحيح على ${score} من ${total} أسئلة (${pct}%).`;
+  } else {
+    headline = "💪 محاولة جميلة!";
+    msg = `أجبتَ بشكل صحيح على ${score} من ${total} أسئلة (${pct}%). جرّب إعادة الأسئلة لتحصد النجوم الكاملة!`;
+  }
+  flow.innerHTML = `
+    <div class="pv-result-card">
+      <h3 style="font-size:1.5rem; margin-bottom:6px;">${headline}</h3>
+      <div class="pv-score-big">النتيجة: ${score} / ${total} (${pct}%)</div>
+      <div class="pv-stars-row">${starsVisual}</div>
+      <p style="margin-bottom:18px; opacity:0.95;">${msg}</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button id="pvRetryBtn" class="btn btn-light">🔄 أعد الأسئلة</button>
+        <button id="pvNextLessonBtn" class="btn btn-gold">الانتقال للدرس التالي ←</button>
+        <button id="pvBackSummaryBtn" class="btn btn-outline" style="background:rgba(255,255,255,0.15); color:#fff; border-color:rgba(255,255,255,0.4);">📘 مراجعة الملخص</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("pvRetryBtn").addEventListener("click", () => startPostVideoQuiz(lesson));
+  document.getElementById("pvBackSummaryBtn").addEventListener("click", () => showPostVideoSummary(lesson));
+  document.getElementById("pvNextLessonBtn").addEventListener("click", () => {
+    const idx = LESSONS.findIndex((l) => l.id === lesson.id);
+    if (idx >= 0 && idx < LESSONS.length - 1) {
+      openLesson(LESSONS[idx + 1].id);
+    } else {
+      showHome();
+      openCertModal();
+    }
+  });
+}
+
 function renderQuiz() {
   const container = document.getElementById("quizContainer");
   const questions = activeLesson.quiz;
@@ -373,25 +544,26 @@ function renderQuiz() {
     const feedback = document.createElement("div");
     feedback.className = "quiz-feedback";
 
-    item.options.forEach((optText, oIdx) => {
+    const shuffled = getShuffledOptions(item);
+    shuffled.forEach((opt) => {
       const btn = document.createElement("button");
       btn.className = "quiz-opt";
-      btn.textContent = optText;
+      btn.textContent = opt.text;
       btn.addEventListener("click", () => {
         if (quizAnswers[qIdx] !== null) return;
-        quizAnswers[qIdx] = oIdx;
+        quizAnswers[qIdx] = opt.isCorrect ? 1 : 0;
 
         optsWrap.querySelectorAll(".quiz-opt").forEach((b, idx) => {
           b.disabled = true;
-          if (idx === item.correct) b.classList.add("correct");
-          if (idx === oIdx && oIdx !== item.correct) b.classList.add("wrong");
+          if (shuffled[idx].isCorrect) b.classList.add("correct");
+          if (b === btn && !opt.isCorrect) b.classList.add("wrong");
         });
 
-        const isCorrect = oIdx === item.correct;
-        feedback.className = `quiz-feedback show ${isCorrect ? "ok" : "no"}`;
-        feedback.textContent = isCorrect
+        const correctOpt = shuffled.find((o) => o.isCorrect);
+        feedback.className = `quiz-feedback show ${opt.isCorrect ? "ok" : "no"}`;
+        feedback.textContent = opt.isCorrect
           ? `✅ ${item.explain}`
-          : `💡 إجابة قريبة! الصحيح هو: «${item.options[item.correct]}». ${item.explain}`;
+          : `💡 إجابة قريبة! الصحيح هو: «${correctOpt.text}». ${item.explain}`;
         updateQuizScore();
       });
       optsWrap.appendChild(btn);
@@ -405,8 +577,9 @@ function renderQuiz() {
 
 function updateQuizScore() {
   const questions = activeLesson.quiz;
-  const score = quizAnswers.reduce((acc, ans, idx) => acc + (ans === questions[idx].correct ? 1 : 0), 0);
+  const score = quizAnswers.reduce((acc, ans) => acc + (ans === 1 ? 1 : 0), 0);
   const answered = quizAnswers.filter((a) => a !== null).length;
+  const pct = Math.round((score / questions.length) * 100);
   document.getElementById("scorePill").textContent = `النتيجة: ${score} / ${questions.length}`;
 
   if (answered === questions.length) {
@@ -415,13 +588,13 @@ function updateQuizScore() {
     const title = document.getElementById("quizResultTitle");
     const desc = document.getElementById("quizResultDesc");
     if (score === questions.length) {
-      title.textContent = `🌟 ممتاز يا بطل! علامة كاملة (${score} / ${questions.length})`;
-      desc.textContent = `لقد أتقنتَ درس «${activeLesson.title}» من تفسير جزء عمّ للناشئة!`;
-    } else if (score >= 3) {
-      title.textContent = `👏 أحسنت جداً! نتيجتك (${score} / ${questions.length})`;
+      title.textContent = `🌟 ممتاز يا بطل! علامة كاملة (${score} / ${questions.length} — 100%)`;
+      desc.textContent = `لقد أتقنتَ درس «${activeLesson.title}» بالكامل!`;
+    } else if (pct >= 75) {
+      title.textContent = `👏 أحسنت جداً! نتيجتك (${score} / ${questions.length} — ${pct}%)`;
       desc.textContent = "أداء رائع! راجع الموقف الذي أخطأت فيه وستحصل على العلامة الكاملة.";
     } else {
-      title.textContent = `💪 محاولة جيدة! نتيجتك (${score} / ${questions.length})`;
+      title.textContent = `💪 محاولة جيدة! نتيجتك (${score} / ${questions.length} — ${pct}%)`;
       desc.textContent = "راجع الخلاصة الذهبية وجرّب التحدّي مرة أخرى، ستتقنها بسهولة!";
     }
     banner.classList.add("show");
@@ -534,7 +707,8 @@ function openCertModal() {
   LESSONS.forEach((l) => {
     if (prog[l.id]) totalStars += prog[l.id].stars || 0;
   });
-  certStarsText.textContent = `${totalStars} / ${LESSONS.length * 4} نجمة`;
+  const totalPossible = LESSONS.reduce((acc, l) => acc + (l.quiz ? l.quiz.length : 8), 0);
+  certStarsText.textContent = `${totalStars} / ${totalPossible} نجمة`;
   const savedName = localStorage.getItem("manhaj_kids_student_name") || "";
   studentNameInput.value = savedName;
   certStudentName.textContent = savedName || "اسم البطل";
